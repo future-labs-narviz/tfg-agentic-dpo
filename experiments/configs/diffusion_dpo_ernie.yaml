@@ -1,0 +1,67 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Configuración del experimento Diffusion-DPO sobre ERNIE-Image.
+# Hiperparámetros base: Wallace et al. (2024), beta ~ 2000-5000.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: diffusion-dpo-ernie-image
+description: >-
+  Diffusion-DPO sobre ERNIE-Image con subset de Pick-a-Pic v2 (10k pares
+  filtrados por calidad). LoRA r=16 sobre transformer + UNet projections.
+modality: image
+
+model:
+  repo_id: baidu/ERNIE-Image
+  revision: main
+  dtype: bf16
+  attn_implementation: sdpa
+  max_seq_length: 256
+  trust_remote_code: false
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.0
+  target_modules:
+    - to_q
+    - to_k
+    - to_v
+    - to_out.0
+  bias: none
+
+data:
+  repo_id: airdude/tfg-datasets
+  split_train: pick_a_pic_v2_train
+  split_eval: pick_a_pic_v2_validation
+  max_train_samples: 10000
+  max_eval_samples: 500
+  streaming: false
+
+training:
+  beta: 2000.0
+  learning_rate: 0.00000001    # 1e-8
+  num_epochs: 4
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  warmup_ratio: 0.05
+  weight_decay: 0.0
+  lr_scheduler_type: constant
+  max_grad_norm: 1.0
+  optim: adamw_torch
+  save_steps: 250
+  eval_steps: 250
+  logging_steps: 25
+  seed: 42
+
+eval:
+  metrics:
+    - clip_score
+    - fid
+    - hps_v2
+  n_samples: 500
+  batch_size: 8
+
+output:
+  run_name: diffusion-dpo-ernie-r16-beta2000
+  push_to_hub: true
+  hub_repo_id: airdude/tfg-models
+  save_total_limit: 3

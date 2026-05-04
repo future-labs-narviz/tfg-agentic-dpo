@@ -1,0 +1,77 @@
+# ----- Secretos -----
+.env
+.env.local
+*.token
+
+# ----- Python -----
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# ----- Sistema operativo -----
+.DS_Store
+Thumbs.db
+
+# ----- Editores -----
+.idea/
+.vscode/
+*.swp
+
+# ----- LibreOffice locks (creados por soffice durante la conversión a PDF) -----
+.~lock.*
+
+# ----- Sesiones del orquestador (si las hubiera) -----
+session_logs/
+
+# ----- Plantilla UEM y materiales institucionales (copyright UEM) -----
+Plantilla*.docx
+Rubrica*.xlsx
+RubricaEvaluacionTFG.xlsx
+
+# ----- Anteproyecto entregado (no es código) -----
+tft_entrega_inicial_*.pdf
+
+# ----- Memoria del TFG (entregable, no es código) -----
+tfg_entrega_*.pdf
+tfg_entrega_*.docx
+
+# ----- Pipeline local de construcción del documento (no es código del proyecto) -----
+build/
+PROYECTO.html
+
+# ----- Reportes externos sobre el documento (uso personal) -----
+Plagiarism*.pdf
+Order*Scribbr*.docx
+
+# ----- Builds intermedios -----
+*.tmp
+
+# ----- Caches y reports de tooling Python -----
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# ----- Datasets locales generados (ya viven en HF Hub, regenerables) -----
+experiments/data/
+checkpoints/
+experiments/checkpoints/
+
+# ----- Caches locales de HF datasets/hub durante eval -----
+experiments/eval_artifacts/.cache/
+experiments/eval_artifacts/n100/
+experiments/eval_artifacts/20260505*/
+
+# ----- Notebooks de exploración (no son entregables) -----
+experiments/notebooks/
+
+# ----- Config local del agente CLI -----
+.claude/
+**/.claude/
+
+# ----- LibreOffice locks -----
+.~lock.*

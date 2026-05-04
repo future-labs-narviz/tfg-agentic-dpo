@@ -1,0 +1,67 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Configuración del experimento DPO sobre Qwen3-TTS (síntesis de voz).
+# Inspirado en CosyVoice 2 + DPO de audio (TangoFlux/CRPO).
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: dpo-tts-qwen3
+description: >-
+  DPO sobre Qwen3-TTS con dataset sintético de 2000 pares generados con
+  perturbaciones controladas (velocidad, tono, jitter prosódico).
+modality: tts
+
+model:
+  repo_id: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+  revision: main
+  dtype: bf16
+  attn_implementation: sdpa
+  max_seq_length: 2048
+  trust_remote_code: true
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+  bias: none
+
+data:
+  repo_id: airdude/tfg-datasets
+  split_train: tts_synth_train
+  split_eval: tts_synth_validation
+  max_train_samples: 1800
+  max_eval_samples: 200
+  streaming: false
+
+training:
+  beta: 0.5
+  learning_rate: 0.00001       # 1e-5
+  num_epochs: 3
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  warmup_ratio: 0.1
+  weight_decay: 0.0
+  lr_scheduler_type: cosine
+  max_grad_norm: 1.0
+  optim: adamw_torch
+  save_steps: 100
+  eval_steps: 100
+  logging_steps: 10
+  seed: 42
+
+eval:
+  metrics:
+    - mos_predicted
+    - speaker_similarity
+    - wer
+  n_samples: 200
+  batch_size: 4
+
+output:
+  run_name: dpo-tts-qwen3-r16-beta05
+  push_to_hub: true
+  hub_repo_id: airdude/tfg-models
+  save_total_limit: 3

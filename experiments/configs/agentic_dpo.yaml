@@ -1,0 +1,72 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Configuración del experimento DPO agéntico sobre Qwen3.6-27B-FP8.
+#
+# Validado por tfg_dpo.config.experiment.ExperimentConfig.
+# Carga: from tfg_dpo.config import load_experiment
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: agentic-qwen36-27b-fp8
+description: >-
+  DPO agéntico sobre Qwen3.6-27B-FP8 con dataset sintético de tool calling
+  (~2000 pares preferida/rechazada generados a partir de plantillas + mutaciones).
+modality: agentic
+
+model:
+  repo_id: Qwen/Qwen3.6-27B-FP8
+  revision: main
+  dtype: bf16
+  attn_implementation: sdpa
+  max_seq_length: 8192
+  trust_remote_code: false
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  bias: none
+
+data:
+  repo_id: airdude/tfg-datasets
+  split_train: train
+  split_eval: validation
+  max_train_samples: 1800
+  max_eval_samples: 200
+  streaming: false
+
+training:
+  beta: 0.1
+  learning_rate: 0.000003     # 3e-6
+  num_epochs: 3
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  warmup_ratio: 0.1
+  weight_decay: 0.0
+  lr_scheduler_type: cosine
+  max_grad_norm: 1.0
+  optim: adamw_torch_fused
+  save_steps: 100
+  eval_steps: 100
+  logging_steps: 10
+  seed: 42
+
+eval:
+  metrics:
+    - tool_call_accuracy
+    - tool_call_f1
+    - cost_efficiency
+  n_samples: 200
+  batch_size: 4
+
+output:
+  run_name: agentic-qwen36-r16-beta01
+  push_to_hub: true
+  hub_repo_id: airdude/tfg-models
+  save_total_limit: 3
