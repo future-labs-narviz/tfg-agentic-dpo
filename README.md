@@ -30,12 +30,51 @@ experiments/
 ```bash
 cd experiments
 uv sync --extra training
-hf jobs uv run --flavor h200 \
-  scripts/hf_jobs/train_dpo_agent_a100.py
 ```
 
-Cada script PEP 723 declara sus dependencias inline, lo que permite lanzarlo
-sobre HF Jobs sin instalar el paquete completo en el contenedor remoto.
+Cada script bajo `scripts/hf_jobs/` está escrito en formato PEP 723 (declaración
+de dependencias inline), lo que permite lanzarlo sobre HF Jobs sin instalar el
+paquete completo en el contenedor remoto:
+
+```bash
+# Entrenamiento agéntico principal sobre Qwen3.6-27B
+hf jobs uv run --flavor h200 --secrets HF_TOKEN \
+  scripts/hf_jobs/train_dpo_agent_a100.py
+
+# Vertiente ReAct turn-by-turn (DiaTool-DPO)
+hf jobs uv run --flavor h200 --secrets HF_TOKEN \
+  scripts/hf_jobs/train_dpo_agent_react.py
+
+# Evaluación comparativa base vs adapter alineado
+hf jobs uv run --flavor a10g-large --secrets HF_TOKEN \
+  scripts/hf_jobs/eval_dpo_agent.py
+```
+
+## Agent loop end-to-end
+
+El script `scripts/hf_jobs/agent_loop_demo.py` carga el modelo base
+Qwen3.6-27B con el adaptador ReAct (`airdude/tfg-dpo-agentic-react-qwen36-r16`)
+vía PEFT y ejecuta un bucle de razonamiento turno a turno donde el modelo decide
+qué herramienta invocar a la vista de los resultados anteriores. Las cuatro
+herramientas disponibles llaman a modelos abiertos reales:
+
+- `generate_image` → Stable Diffusion XL base 1.0
+- `generate_sfx`   → cvssp/audioldm2
+- `generate_music` → facebook/musicgen-small
+- `generate_voice` → facebook/mms-tts-spa (TTS multilingüe con soporte español)
+
+Para lanzarlo:
+
+```bash
+hf jobs uv run --flavor h200 --secrets HF_TOKEN --timeout 60m \
+  scripts/hf_jobs/agent_loop_demo.py
+```
+
+El job tarda unos 9 minutos en H200, ejecuta dos demos representativas
+(anuncio breve y locución de podcast), y publica la traza JSON completa con
+los artefactos generados (PNGs, FLACs, WAVs) en
+`airdude/tfg-demo-outputs/agent_loop/`. La traza incluye, para cada turno,
+la respuesta del modelo, el tool_call parseado y el resultado observado.
 
 ## Adaptadores publicados
 
